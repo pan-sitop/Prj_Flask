@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="text-warning mb-3">Editar Proyecto</h2>
+<form action="{{ url_for('editar', id=proyecto.id) }}" method="POST" class="w-50 card p-4">
+    <div class="mb-3">
+        <label class="form-label">Nombre del Proyecto:</label>
+        <input type="text" name="nombre" value="{{ proyecto.nombre }}" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Descripción:</label>
+        <textarea name="descripcion" class="form-control" required>{{ proyecto.descripcion }}</textarea>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Cliente:</label>
+        <select name="cliente_id" class="form-control" required>
+            {% for c in clientes %}
+                <option value="{{ c.id }}" {% if c.id==proyecto.cliente_id %}selected{% endif %}>{{ c.nombre }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Estado:</label>
+        <select name="estado_id" class="form-control" required>
+            {% for e in estados %}
+                <option value="{{ e.id }}" {% if e.id==proyecto.estado_id %}selected{% endif %}>{{ e.nombre }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-warning">Actualizar</button>
+</form>
+{% endblock %}
