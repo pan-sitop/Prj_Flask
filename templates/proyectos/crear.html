@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <h2 class="text-success mb-3">Crear Proyecto</h2>
-<form action="{{ url_for('crear') }}" method="POST" class="w-50 card p-4">
+<form action="{{ url_for('crear_proyecto') }}" method="POST" class="w-50 card p-4">
     <div class="mb-3">
         <label class="form-label">Nombre del Proyecto:</label>
         <input type="text" name="nombre" class="form-control" required>

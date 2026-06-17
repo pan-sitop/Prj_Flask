@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="text-warning mb-3">Editar Tarea</h2>
+<form action="{{ url_for('editar_tarea', id=tarea.id) }}" method="POST" class="w-50 card p-4">
+    <div class="mb-3">
+        <label class="form-label">Asignar al Proyecto:</label>
+        <select name="proyecto_id" class="form-control" required>
+            {% for p in proyectos %}
+                <option value="{{ p.id }}" {% if p.id==tarea.proyecto_id %}selected{% endif %}>{{ p.nombre }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Nombre de la Tarea:</label>
+        <input type="text" name="nombre" value="{{ tarea.nombre }}" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Asignado a (Nombre del responsable):</label>
+        <input type="text" name="asignado_a" value="{{ tarea.asignado_a }}" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Fecha de Entrega:</label>
+        <input type="date" name="fecha_entrega" value="{{ tarea.fecha_entrega }}" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Estado de la Tarea:</label>
+        <select name="estado_id" class="form-control" required>
+            {% for e in estados %}
+                <option value="{{ e.id }}" {% if e.id==tarea.estado_id %}selected{% endif %}>{{ e.nombre }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-warning">Actualizar Tarea</button>
+</form>
+{% endblock %}

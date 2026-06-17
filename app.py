@@ -6,18 +6,19 @@ app=Flask(__name__)
 def get_db():
     return mysql.connector.connect(host='localhost',user='root',password='',database='bd_proyecto_oficial')
 
+# ==================== CRUD PROYECTOS ====================
 @app.route('/')
-def index():
+def index_proyectos():
     conn=get_db()
     cursor=conn.cursor(dictionary=True)
     sql="SELECT p.id, p.nombre, p.descripcion, c.nombre AS cliente, e.nombre AS estado FROM Proyectos p JOIN Clientes c ON p.cliente_id=c.id JOIN EstadosProyecto e ON p.estado_id=e.id"
     cursor.execute(sql)
     proyectos=cursor.fetchall()
     conn.close()
-    return render_template('index.html',proyectos=proyectos)
+    return render_template('proyectos/index.html',proyectos=proyectos)
 
-@app.route('/crear',methods=['GET','POST'])
-def crear():
+@app.route('/proyectos/crear',methods=['GET','POST'])
+def crear_proyecto():
     conn=get_db()
     cursor=conn.cursor(dictionary=True)
     if request.method=='POST':
@@ -29,16 +30,16 @@ def crear():
         cursor.execute(sql,(nom,desc,cli,est))
         conn.commit()
         conn.close()
-        return redirect(url_for('index'))
+        return redirect(url_for('index_proyectos'))
     cursor.execute("SELECT * FROM Clientes")
     clientes=cursor.fetchall()
     cursor.execute("SELECT * FROM EstadosProyecto")
     estados=cursor.fetchall()
     conn.close()
-    return render_template('crear.html',clientes=clientes,estados=estados)
+    return render_template('proyectos/crear.html',clientes=clientes,estados=estados)
 
-@app.route('/editar/<int:id>',methods=['GET','POST'])
-def editar(id):
+@app.route('/proyectos/editar/<int:id>',methods=['GET','POST'])
+def editar_proyecto(id):
     conn=get_db()
     cursor=conn.cursor(dictionary=True)
     if request.method=='POST':
@@ -50,7 +51,7 @@ def editar(id):
         cursor.execute(sql,(nom,desc,cli,est,id))
         conn.commit()
         conn.close()
-        return redirect(url_for('index'))
+        return redirect(url_for('index_proyectos'))
     cursor.execute("SELECT * FROM Proyectos WHERE id=%s",(id,))
     proyecto=cursor.fetchone()
     cursor.execute("SELECT * FROM Clientes")
@@ -58,18 +59,28 @@ def editar(id):
     cursor.execute("SELECT * FROM EstadosProyecto")
     estados=cursor.fetchall()
     conn.close()
-    return render_template('editar.html',proyecto=proyecto,clientes=clientes,estados=estados)
+    return render_template('proyectos/editar.html',proyecto=proyecto,clientes=clientes,estados=estados)
 
-@app.route('/eliminar/<int:id>')
-def eliminar(id):
+@app.route('/proyectos/eliminar/<int:id>')
+def eliminar_proyecto(id):
     conn=get_db()
     cursor=conn.cursor()
     cursor.execute("DELETE FROM Proyectos WHERE id=%s",(id,))
     conn.commit()
     conn.close()
-    return redirect(url_for('index'))
+    return redirect(url_for('index_proyectos'))
 
-@app.route('/crear_cliente',methods=['GET','POST'])
+# ==================== CRUD CLIENTES ====================
+@app.route('/clientes')
+def index_clientes():
+    conn=get_db()
+    cursor=conn.cursor(dictionary=True)
+    cursor.execute("SELECT * FROM Clientes")
+    clientes=cursor.fetchall()
+    conn.close()
+    return render_template('clientes/index.html',clientes=clientes)
+
+@app.route('/clientes/crear',methods=['GET','POST'])
 def crear_cliente():
     if request.method=='POST':
         nom=request.form['nombre']
@@ -79,10 +90,46 @@ def crear_cliente():
         cursor.execute("INSERT INTO Clientes (nombre,contacto) VALUES (%s,%s)",(nom,cont))
         conn.commit()
         conn.close()
-        return redirect(url_for('index'))
-    return render_template('crear_cliente.html')
+        return redirect(url_for('index_clientes'))
+    return render_template('clientes/crear.html')
 
-@app.route('/crear_tarea',methods=['GET','POST'])
+@app.route('/clientes/editar/<int:id>',methods=['GET','POST'])
+def editar_cliente(id):
+    conn=get_db()
+    cursor=conn.cursor(dictionary=True)
+    if request.method=='POST':
+        nom=request.form['nombre']
+        cont=request.form['contacto']
+        cursor.execute("UPDATE Clientes SET nombre=%s, contacto=%s WHERE id=%s",(nom,cont,id))
+        conn.commit()
+        conn.close()
+        return redirect(url_for('index_clientes'))
+    cursor.execute("SELECT * FROM Clientes WHERE id=%s",(id,))
+    cliente=cursor.fetchone()
+    conn.close()
+    return render_template('clientes/editar.html',cliente=cliente)
+
+@app.route('/clientes/eliminar/<int:id>')
+def eliminar_cliente(id):
+    conn=get_db()
+    cursor=conn.cursor()
+    cursor.execute("DELETE FROM Clientes WHERE id=%s",(id,))
+    conn.commit()
+    conn.close()
+    return redirect(url_for('index_clientes'))
+
+# ==================== CRUD TAREAS ====================
+@app.route('/tareas')
+def index_tareas():
+    conn=get_db()
+    cursor=conn.cursor(dictionary=True)
+    sql="SELECT t.id, t.nombre, t.asignado_a, t.fecha_entrega, p.nombre AS proyecto, e.nombre AS estado FROM Tareas t JOIN Proyectos p ON t.proyecto_id=p.id JOIN EstadosProyecto e ON t.estado_id=e.id"
+    cursor.execute(sql)
+    tareas=cursor.fetchall()
+    conn.close()
+    return render_template('tareas/index.html',tareas=tareas)
+
+@app.route('/tareas/crear',methods=['GET','POST'])
 def crear_tarea():
     conn=get_db()
     cursor=conn.cursor(dictionary=True)
@@ -95,14 +142,48 @@ def crear_tarea():
         cursor.execute("INSERT INTO Tareas (proyecto_id,nombre,asignado_a,fecha_entrega,estado_id) VALUES (%s,%s,%s,%s,%s)",(proy,nom,asig,fec,est))
         conn.commit()
         conn.close()
-        return redirect(url_for('consulta2'))
+        return redirect(url_for('index_tareas'))
     cursor.execute("SELECT * FROM Proyectos")
     proyectos=cursor.fetchall()
     cursor.execute("SELECT * FROM EstadosProyecto")
     estados=cursor.fetchall()
     conn.close()
-    return render_template('crear_tarea.html',proyectos=proyectos,estados=estados)
+    return render_template('tareas/crear.html',proyectos=proyectos,estados=estados)
 
+@app.route('/tareas/editar/<int:id>',methods=['GET','POST'])
+def editar_tarea(id):
+    conn=get_db()
+    cursor=conn.cursor(dictionary=True)
+    if request.method=='POST':
+        proy=request.form['proyecto_id']
+        nom=request.form['nombre']
+        asig=request.form['asignado_a']
+        fec=request.form['fecha_entrega']
+        est=request.form['estado_id']
+        sql="UPDATE Tareas SET proyecto_id=%s, nombre=%s, asignado_a=%s, fecha_entrega=%s, estado_id=%s WHERE id=%s"
+        cursor.execute(sql,(proy,nom,asig,fec,est,id))
+        conn.commit()
+        conn.close()
+        return redirect(url_for('index_tareas'))
+    cursor.execute("SELECT * FROM Tareas WHERE id=%s",(id,))
+    tarea=cursor.fetchone()
+    cursor.execute("SELECT * FROM Proyectos")
+    proyectos=cursor.fetchall()
+    cursor.execute("SELECT * FROM EstadosProyecto")
+    estados=cursor.fetchall()
+    conn.close()
+    return render_template('tareas/editar.html',tarea=tarea,proyectos=proyectos,estados=estados)
+
+@app.route('/tareas/eliminar/<int:id>')
+def eliminar_tarea(id):
+    conn=get_db()
+    cursor=conn.cursor()
+    cursor.execute("DELETE FROM Tareas WHERE id=%s",(id,))
+    conn.commit()
+    conn.close()
+    return redirect(url_for('index_tareas'))
+
+# ==================== CONSULTAS ====================
 @app.route('/consulta1')
 def consulta1():
     conn=get_db()
